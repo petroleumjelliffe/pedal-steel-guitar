@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="screen-orientation" content="landscape">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pedal Steel">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a1a2e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>E9 Pedal Steel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      overscroll-behavior: none;
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .container {
+      display: flex;
+      width: 100vw;
+      height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    /* === PEDALS ON BAR === */
+    .pedals-section {
+      display: none; /* Hide the old left pedals */
+    }
+
+    .pedals-on-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+      background: rgba(0,0,0,0.4);
+      z-index: 15;
+    }
+
+    .pedal {
+      flex: 1;
+      background: #3a3a5a;
+      border-radius: 4px;
+      text-align: center;
+      user-select: none;
+      touch-action: none;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pedal.engaged {
+      background: #7a7abb;
+    }
+
+    .pedal-fill {
+      display: none;
+    }
+
+    .pedal-content {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pedal-name {
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffd700;
+    }
+
+    .pedal-key {
+      font-size: 9px;
+      color: #888;
+    }
+
+    .pedal-value {
+      display: none;
+    }
+
+    /* === NECK SECTION === */
+    .neck-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: linear-gradient(to bottom, #2a2518, #3d3522, #2a2518);
+      overflow: hidden;
+    }
+
+    .info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 10px;
+      background: rgba(0,0,0,0.3);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .chord-display {
+      color: #ffd700;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .fret-display {
+      color: #aaa;
+    }
+
+    .strings-area {
+      flex: 1;
+      position: relative;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === PEDALS ZONE (top, static) === */
+    .pedals-zone {
+      height: 100px;
+      display: flex;
+      gap: 16px;
+      padding: 12px 16px;
+      background: #252540;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .pedal {
+      flex: 1;
+      min-width: 44px;
+      min-height: 44px;
+      background: #3a3a5a;
+      border-radius: 10px;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+    }
+
+    .pedal * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
+    }
+
+    .pedal-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, #7a7abb, #5a5a9a);
+      transition: height 0.05s;
+      pointer-events: none;
+    }
+
+    .pedal-content {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .pedal-name {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffd700;
+      pointer-events: none;
+    }
+
+    .pedal-value {
+      font-size: 12px;
+      color: #ccc;
+      pointer-events: none;
+    }
+
+    /* === DEAD ZONE === */
+    .dead-zone {
+      height: 24px;
+      background: #1a1a2e;
+      flex-shrink: 0;
+    }
+
+    /* === FRETBOARD ZONE === */
+    .fretboard-zone {
+      flex: 1;
+      position: relative;
+      touch-action: none;
+      background: linear-gradient(to bottom, #2a2518, #3d3522, #2a2518);
+    }
+
+    .string-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .string-line.thin {
+      height: 2px;
+      background: linear-gradient(to right, #b8860b, #ffd700, #ffd700, #b8860b);
+    }
+
+    .string-line.medium {
+      height: 3px;
+      background: linear-gradient(to right, #a0a0a0, #d0d0d0, #d0d0d0, #a0a0a0);
+    }
+
+    .string-line.thick {
+      height: 5px;
+      background: linear-gradient(to right, #cd853f, #daa520, #daa520, #cd853f);
+    }
+
+    .string-label {
+      position: absolute;
+      left: 4px;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: #888;
+      pointer-events: none;
+    }
+
+    .string-note {
+      position: absolute;
+      right: 4px;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .string-note.bent {
+      color: #ff6b6b;
+    }
+
+    /* Bar */
+    .bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+      background: linear-gradient(to right, #666, #ccc, #eee, #ccc, #666);
+      border-radius: 3px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+      cursor: grab;
+      z-index: 10;
+    }
+
+    .bar.active {
+      background: linear-gradient(to right, #888, #ddd, #fff, #ddd, #888);
+    }
+
+    /* Fret markers */
+    .fret-markers {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 16px;
+      display: flex;
+      padding: 0 10px;
+      font-size: 8px;
+      color: #555;
+      background: rgba(0,0,0,0.2);
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .fret-marker {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+
+    .fret-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #555, #333, #555);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .fret-line.nut {
+      width: 6px;
+      background: #ddd;
+    }
+
+    .fret-inlay {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #f5f5dc;
+      border-radius: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .fret-inlay.double {
+      width: 6px;
+      height: 6px;
+    }
+
+    /* === STRUM SECTION (RIGHT) === */
+    .strum-section {
+      width: 100px;
+      display: flex;
+      flex-direction: column;
+      background: #1e1e32;
+      position: relative;
+      touch-action: none;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .strum-label {
+      text-align: center;
+      font-size: 10px;
+      color: #666;
+      padding: 4px;
+      background: rgba(0,0,0,0.3);
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+    }
+
+    .strum-area {
+      flex: 1;
+      position: relative;
+    }
+
+    .strum-string {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #333;
+      font-size: 14px;
+      font-weight: bold;
+      color: #888;
+      transition: background 0.1s;
+    }
+
+    .strum-string.hit {
+      background: rgba(255, 215, 0, 0.3);
+      color: #ffd700;
+    }
+
+    /* Rotate hint for portrait */
+    .rotate-hint {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #1a1a2e;
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+    }
+
+    .rotate-hint svg {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 20px;
+      fill: #ffd700;
+    }
+
+    @media (orientation: portrait) {
+      .rotate-hint {
+        display: flex;
+      }
+    }
+
+    .focus-hint {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.85);
+      color: #ffd700;
+      padding: 20px 30px;
+      border-radius: 10px;
+      font-size: 16px;
+      z-index: 500;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .focus-hint.hidden {
+      opacity: 0;
+    }
+
+    body:focus {
+      outline: none;
+    }
+  </style>
+</head>
+<body tabindex="0">
+  <div class="focus-hint" id="focus-hint">Click anywhere to enable keyboard</div>
+  <div class="rotate-hint">
+    <svg viewBox="0 0 24 24"><path d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77c-.59-.59-1.54-.59-2.12 0L1.75 8.11c-.59.59-.59 1.54 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"/></svg>
+    <div>Rotate to landscape</div>
+  </div>
+
+  <div class="container">
+    <!-- NECK -->
+    <div class="neck-section">
+      <div class="info-bar">
+        <span class="chord-display" id="chord-display">E</span>
+        <span class="fret-display">Fret: <span id="fret-display">0</span></span>
+      </div>
+      <div class="strings-area" id="strings-area">
+        <!-- PEDALS ZONE -->
+        <div class="pedals-zone" id="pedals-zone">
+          <div class="pedal" id="pedal-a" data-pedal="A">
+            <div class="pedal-fill" id="pedal-fill-a"></div>
+            <div class="pedal-content">
+              <div class="pedal-name">A</div>
+              <div class="pedal-value" id="pedal-val-a">0%</div>
+            </div>
+          </div>
+          <div class="pedal" id="pedal-b" data-pedal="B">
+            <div class="pedal-fill" id="pedal-fill-b"></div>
+            <div class="pedal-content">
+              <div class="pedal-name">B</div>
+              <div class="pedal-value" id="pedal-val-b">0%</div>
+            </div>
+          </div>
+          <div class="pedal" id="pedal-c" data-pedal="C">
+            <div class="pedal-fill" id="pedal-fill-c"></div>
+            <div class="pedal-content">
+              <div class="pedal-name">C</div>
+              <div class="pedal-value" id="pedal-val-c">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- DEAD ZONE -->
+        <div class="dead-zone"></div>
+        
+        <!-- FRETBOARD -->
+        <div class="fretboard-zone" id="fretboard-zone">
+          <div class="bar" id="bar"></div>
+          <!-- Strings rendered by JS -->
+        </div>
+      </div>
+      <div class="fret-markers" id="fret-markers">
+        <!-- Fret markers rendered by JS -->
+      </div>
+    </div>
+
+    <!-- STRUM ZONE -->
+    <div class="strum-section">
+      <div class="strum-label">↕ STRUM</div>
+      <div class="strum-area" id="strum-area">
+        <!-- Strum strings rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    try {
+    // E9 tuning - string 1 at top (highest pitch)
+    const E9_TUNING = [
+      { string: 1,  openMidi: 66, name: 'F#', gauge: 'thin' },
+      { string: 2,  openMidi: 63, name: 'D#', gauge: 'thin' },
+      { string: 3,  openMidi: 56, name: 'G#', gauge: 'thin' },
+      { string: 4,  openMidi: 52, name: 'E',  gauge: 'medium' },
+      { string: 5,  openMidi: 47, name: 'B',  gauge: 'medium' },
+      { string: 6,  openMidi: 44, name: 'G#', gauge: 'medium' },
+      { string: 7,  openMidi: 42, name: 'F#', gauge: 'thick' },
+      { string: 8,  openMidi: 40, name: 'E',  gauge: 'thick' },
+      { string: 9,  openMidi: 38, name: 'D',  gauge: 'thick' },
+      { string: 10, openMidi: 35, name: 'B',  gauge: 'thick' },
+    ];
+
+    const PEDALS = {
+      A: { 5: 2, 10: 2 },   // B strings up whole step to C#
+      B: { 3: 1, 6: 1 },    // G# strings up half step to A
+      C: { 4: 2, 5: 2 },    // E up whole to F#, B up whole to C#
+    };
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+    // Fret positions using 12-TET formula: fret n is at (1 - 1/2^(n/12)) of scale length
+    const FRET_POSITIONS = [];
+    for (let i = 0; i <= 24; i++) {
+      FRET_POSITIONS.push(1 - Math.pow(2, -i / 12));
+    }
+    
+    // Convert x position (0-1) to fret number (with microtones between frets)
+    function xPositionToFret(xPercent) {
+      // Find which fret we're at or between
+      for (let i = 0; i < FRET_POSITIONS.length - 1; i++) {
+        if (xPercent <= FRET_POSITIONS[i + 1]) {
+          // Interpolate between frets for microtonal positioning
+          const fretStart = FRET_POSITIONS[i];
+          const fretEnd = FRET_POSITIONS[i + 1];
+          const ratio = (xPercent - fretStart) / (fretEnd - fretStart);
+          return i + ratio;
+        }
+      }
+      return 24;
+    }
+    
+    // Convert fret number to x position (0-1)
+    function fretToXPosition(fret) {
+      const fretFloor = Math.floor(fret);
+      const fretCeil = Math.ceil(fret);
+      if (fretFloor === fretCeil) return FRET_POSITIONS[fret];
+      
+      const ratio = fret - fretFloor;
+      return FRET_POSITIONS[fretFloor] + ratio * (FRET_POSITIONS[fretCeil] - FRET_POSITIONS[fretFloor]);
+    }
+
+    // State
+    let barPosition = 0; // Now in frets (0-24), can be fractional
+    let pedals = { A: 0, B: 0, C: 0 };
+
+    // Touch tracking
+    const pedalTouches = {};
+    let barTouch = null;
+    const strumTouches = {};
+
+    function midiToNote(midi) {
+      return NOTE_NAMES[Math.round(midi) % 12];
+    }
+
+    function getStringMidi(stringData) {
+      let midi = stringData.openMidi + barPosition;
+      for (const [pedal, amount] of Object.entries(pedals)) {
+        if (PEDALS[pedal][stringData.string]) {
+          midi += PEDALS[pedal][stringData.string] * amount;
+        }
+      }
+      return midi;
+    }
+
+    function isStringBent(stringData) {
+      for (const [pedal, amount] of Object.entries(pedals)) {
+        if (amount > 0.1 && PEDALS[pedal][stringData.string]) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Track which strings are currently sounding
+    const playingStrings = new Set();
+
+    function detectChord() {
+      // If no strings playing, show the root note at bar position (E string with any pedal bends)
+      if (playingStrings.size === 0) {
+        const eString = E9_TUNING.find(s => s.string === 4);
+        const eStringMidi = getStringMidi(eString);
+        return midiToNote(eStringMidi);
+      }
+      
+      // Get notes from only the playing strings (includes pedal bends)
+      const notes = E9_TUNING
+        .filter((_, i) => playingStrings.has(i))
+        .map(s => Math.round(getStringMidi(s)) % 12);
+      
+      const uniqueNotes = [...new Set(notes)].sort((a, b) => a - b);
+      
+      if (uniqueNotes.length === 1) {
+        return NOTE_NAMES[uniqueNotes[0]];
+      }
+      
+      for (let root = 0; root < 12; root++) {
+        const intervals = uniqueNotes.map(n => (n - root + 12) % 12).sort((a, b) => a - b);
+        const intervalSet = new Set(intervals);
+        const has = (i) => intervalSet.has(i);
+        const rootName = NOTE_NAMES[root];
+        
+        if (has(0) && has(4) && has(7) && !has(3)) {
+          if (has(11)) return rootName + 'maj7';
+          if (has(10)) return rootName + '7';
+          return rootName;
+        }
+        if (has(0) && has(3) && has(7) && !has(4)) {
+          if (has(10)) return rootName + 'm7';
+          return rootName + 'm';
+        }
+        if (has(0) && has(4) && has(7) && has(10)) {
+          return rootName + '7';
+        }
+        if (has(0) && has(5) && has(7) && !has(4) && !has(3)) {
+          return rootName + 'sus4';
+        }
+      }
+      
+      // Fallback to bass note
+      const bassNote = Math.min(...E9_TUNING
+        .filter((_, i) => playingStrings.has(i))
+        .map(s => Math.round(getStringMidi(s))));
+      return NOTE_NAMES[bassNote % 12];
+    }
+
+    // === RENDER ===
+    function renderStrings() {
+      const area = document.getElementById('fretboard-zone');
+      
+      // Clear old string elements (keep bar)
+      area.querySelectorAll('.string-line, .string-label, .string-note').forEach(el => el.remove());
+      
+      E9_TUNING.forEach((stringData, index) => {
+        const yPercent = 8 + (index * 9); // Spread strings across fretboard
+        const midi = getStringMidi(stringData);
+        const noteName = midiToNote(midi);
+        const bent = isStringBent(stringData);
+        
+        const line = document.createElement('div');
+        line.className = `string-line ${stringData.gauge}`;
+        line.style.top = yPercent + '%';
+        area.appendChild(line);
+        
+        const label = document.createElement('div');
+        label.className = 'string-label';
+        label.style.top = yPercent + '%';
+        label.textContent = stringData.string;
+        area.appendChild(label);
+        
+        const note = document.createElement('div');
+        note.className = 'string-note' + (bent ? ' bent' : '');
+        note.style.top = yPercent + '%';
+        note.textContent = noteName;
+        area.appendChild(note);
+      });
+      
+      document.getElementById('chord-display').textContent = detectChord();
+      document.getElementById('fret-display').textContent = Math.round(barPosition * 2) / 2;
+      
+      updatePitches();
+    }
+
+    function renderStrumZone() {
+      const area = document.getElementById('strum-area');
+      area.innerHTML = '';
+      
+      E9_TUNING.forEach((stringData, index) => {
+        const zone = document.createElement('div');
+        zone.className = 'strum-string';
+        zone.dataset.stringIndex = index;
+        zone.style.top = (index * 10) + '%';
+        
+        const midi = getStringMidi(stringData);
+        zone.textContent = midiToNote(midi);
+        area.appendChild(zone);
+      });
+    }
+
+    function renderFrets() {
+      const fretboardZone = document.getElementById('fretboard-zone');
+      const fretMarkersArea = document.getElementById('fret-markers');
+      
+      // Clear old frets
+      fretboardZone.querySelectorAll('.fret-line, .fret-inlay').forEach(el => el.remove());
+      fretMarkersArea.innerHTML = '';
+      
+      // Frets with dots: 3, 5, 7, 9, 12 (double), 15, 17, 19, 21, 24 (double)
+      const singleDots = [3, 5, 7, 9, 15, 17, 19, 21];
+      const doubleDots = [12, 24];
+      
+      for (let fret = 0; fret <= 24; fret++) {
+        const xPercent = FRET_POSITIONS[fret] * 100;
+        
+        // Fret line
+        const line = document.createElement('div');
+        line.className = 'fret-line' + (fret === 0 ? ' nut' : '');
+        line.style.left = xPercent + '%';
+        fretboardZone.appendChild(line);
+        
+        // Fret number (only show some)
+        if ([0, 3, 5, 7, 9, 12, 15, 17, 19, 21, 24].includes(fret)) {
+          const marker = document.createElement('span');
+          marker.className = 'fret-marker';
+          marker.style.left = xPercent + '%';
+          marker.textContent = fret;
+          fretMarkersArea.appendChild(marker);
+        }
+        
+        // Inlays (between frets, so use midpoint)
+        if (singleDots.includes(fret) && fret > 0) {
+          const midX = (FRET_POSITIONS[fret - 1] + FRET_POSITIONS[fret]) / 2 * 100;
+          const inlay = document.createElement('div');
+          inlay.className = 'fret-inlay';
+          inlay.style.left = midX + '%';
+          fretboardZone.appendChild(inlay);
+        }
+        
+        if (doubleDots.includes(fret) && fret > 0) {
+          const midX = (FRET_POSITIONS[fret - 1] + FRET_POSITIONS[fret]) / 2 * 100;
+          const inlay1 = document.createElement('div');
+          inlay1.className = 'fret-inlay double';
+          inlay1.style.left = midX + '%';
+          inlay1.style.top = '35%';
+          fretboardZone.appendChild(inlay1);
+          
+          const inlay2 = document.createElement('div');
+          inlay2.className = 'fret-inlay double';
+          inlay2.style.left = midX + '%';
+          inlay2.style.top = '65%';
+          fretboardZone.appendChild(inlay2);
+        }
+      }
+    }
+
+    function updateBarDisplay() {
+      const bar = document.getElementById('bar');
+      const xPercent = fretToXPosition(barPosition) * 100;
+      bar.style.left = xPercent + '%';
+    }
+
+    function updatePedalDisplay() {
+      ['A', 'B', 'C'].forEach(p => {
+        const el = document.getElementById(`pedal-${p.toLowerCase()}`);
+        const fill = document.getElementById(`pedal-fill-${p.toLowerCase()}`);
+        const val = document.getElementById(`pedal-val-${p.toLowerCase()}`);
+        const pct = Math.round(pedals[p] * 100);
+        
+        if (fill) fill.style.height = pct + '%';
+        if (val) val.textContent = pct + '%';
+        
+        if (pedals[p] > 0.1) {
+          el.classList.add('engaged');
+        } else {
+          el.classList.remove('engaged');
+        }
+      });
+    }
+
+    // === AUDIO ===
+    let audioCtx = null;
+    let stringOscs = [];
+    let stringGains = [];
+    let isAudioInit = false;
+    let audioResumed = false;
+
+    async function ensureAudioResumed() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (!audioResumed && audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+        audioResumed = true;
+      }
+    }
+
+    function initAudio() {
+      if (isAudioInit) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      const compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.knee.value = 10;
+      compressor.ratio.value = 4;
+      compressor.connect(audioCtx.destination);
+      
+      E9_TUNING.forEach((stringData) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = 'triangle';
+        const midi = getStringMidi(stringData);
+        osc.frequency.value = midiToFreq(midi);
+        osc.detune.value = (Math.random() - 0.5) * 6;
+        gain.gain.value = 0;
+        
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.start();
+        
+        stringOscs.push(osc);
+        stringGains.push(gain);
+      });
+      
+      isAudioInit = true;
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function updatePitches() {
+      if (!isAudioInit) return;
+      const now = audioCtx.currentTime;
+      const glideTime = 0.04;
+      
+      E9_TUNING.forEach((stringData, index) => {
+        const midi = getStringMidi(stringData);
+        const freq = midiToFreq(midi);
+        stringOscs[index].frequency.cancelScheduledValues(now);
+        stringOscs[index].frequency.setValueAtTime(stringOscs[index].frequency.value, now);
+        stringOscs[index].frequency.linearRampToValueAtTime(freq, now + glideTime);
+      });
+    }
+
+    async function playString(index) {
+      await ensureAudioResumed();
+      initAudio();
+      
+      // Track this string as playing
+      playingStrings.add(index);
+      renderStrings(); // Update chord display
+      
+      const now = audioCtx.currentTime;
+      stringGains[index].gain.cancelScheduledValues(now);
+      stringGains[index].gain.setValueAtTime(0, now); // Reset to 0 for fresh attack
+      stringGains[index].gain.linearRampToValueAtTime(0.18, now + 0.01);
+      
+      // Only decay if sustain is not held
+      if (!sustainMode) {
+        stringGains[index].gain.exponentialRampToValueAtTime(0.06, now + 0.3);
+        stringGains[index].gain.exponentialRampToValueAtTime(0.001, now + 2);
+        
+        // Remove from playing set after decay
+        setTimeout(() => {
+          playingStrings.delete(index);
+          renderStrings();
+        }, 2000);
+      }
+      
+      // Visual feedback
+      const strumZones = document.querySelectorAll('.strum-string');
+      if (strumZones[index]) {
+        strumZones[index].classList.add('hit');
+        setTimeout(() => strumZones[index].classList.remove('hit'), 150);
+      }
+    }
+
+    // === BAR TOUCH ===
+    const fretboardZone = document.getElementById('fretboard-zone');
+    const bar = document.getElementById('bar');
+
+    function getBarPositionFromX(clientX) {
+      const rect = fretboardZone.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const xPercent = Math.max(0, Math.min(1, x / rect.width));
+      return xPositionToFret(xPercent);
+    }
+
+    fretboardZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      barTouch = e.pointerId;
+      fretboardZone.setPointerCapture(e.pointerId);
+      bar.classList.add('active');
+      barPosition = getBarPositionFromX(e.clientX);
+      updateBarDisplay();
+      renderStrings();
+      renderStrumZone();
+    });
+
+    fretboardZone.addEventListener('pointermove', (e) => {
+      if (barTouch === e.pointerId) {
+        barPosition = getBarPositionFromX(e.clientX);
+        updateBarDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+    });
+
+    fretboardZone.addEventListener('pointerup', (e) => {
+      if (barTouch === e.pointerId) {
+        barTouch = null;
+        bar.classList.remove('active');
+        // Snap to nearest fret
+        barPosition = Math.round(barPosition);
+        updateBarDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+    });
+
+    fretboardZone.addEventListener('pointercancel', (e) => {
+      if (barTouch === e.pointerId) {
+        barTouch = null;
+        bar.classList.remove('active');
+        // Snap to nearest fret
+        barPosition = Math.round(barPosition);
+        updateBarDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+    });
+
+    // === PEDAL TOUCH - drag up/down for pressure ===
+    const pedalElements = {
+      A: document.getElementById('pedal-a'),
+      B: document.getElementById('pedal-b'),
+      C: document.getElementById('pedal-c'),
+    };
+
+    Object.entries(pedalElements).forEach(([pedal, el]) => {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        el.setPointerCapture(e.pointerId);
+        pedalTouches[e.pointerId] = {
+          pedal,
+          startY: e.clientY,
+          startValue: pedals[pedal]
+        };
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        const pt = pedalTouches[e.pointerId];
+        if (pt && pt.pedal === pedal) {
+          // Drag UP = increase pedal (negative delta Y)
+          const deltaY = pt.startY - e.clientY;
+          const sensitivity = 60; // pixels for full range
+          const newVal = Math.max(0, Math.min(1, pt.startValue + deltaY / sensitivity));
+          pedals[pedal] = newVal;
+          updatePedalDisplay();
+          renderStrings();
+          renderStrumZone();
+        }
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (pedalTouches[e.pointerId]) {
+          pedals[pedalTouches[e.pointerId].pedal] = 0;
+          el.classList.remove('engaged');
+          delete pedalTouches[e.pointerId];
+          updatePedalDisplay();
+          renderStrings();
+          renderStrumZone();
+        }
+      });
+
+      el.addEventListener('pointercancel', (e) => {
+        if (pedalTouches[e.pointerId]) {
+          pedals[pedalTouches[e.pointerId].pedal] = 0;
+          el.classList.remove('engaged');
+          delete pedalTouches[e.pointerId];
+          updatePedalDisplay();
+          renderStrings();
+          renderStrumZone();
+        }
+      });
+    });
+
+    // === STRUM TOUCH ===
+    const strumArea = document.getElementById('strum-area');
+
+    function getStringIndexFromY(clientY) {
+      const rect = strumArea.getBoundingClientRect();
+      const y = clientY - rect.top;
+      const index = Math.floor((y / rect.height) * 10);
+      return Math.max(0, Math.min(9, index));
+    }
+
+    strumArea.addEventListener('pointerdown', async (e) => {
+      e.preventDefault();
+      strumArea.setPointerCapture(e.pointerId);
+      
+      const index = getStringIndexFromY(e.clientY);
+      strumTouches[e.pointerId] = { lastIndex: index };
+      await playString(index);
+    });
+
+    strumArea.addEventListener('pointermove', async (e) => {
+      const st = strumTouches[e.pointerId];
+      if (st) {
+        const index = getStringIndexFromY(e.clientY);
+        
+        // Play string whenever we enter a new one (including returning to previous)
+        if (index !== st.lastIndex) {
+          // Play all strings between last and current for fast swipes
+          const direction = index > st.lastIndex ? 1 : -1;
+          let i = st.lastIndex + direction;
+          while (direction > 0 ? i <= index : i >= index) {
+            await playString(i);
+            i += direction;
+          }
+          st.lastIndex = index;
+        }
+      }
+    });
+
+    strumArea.addEventListener('pointerup', (e) => {
+      delete strumTouches[e.pointerId];
+    });
+
+    strumArea.addEventListener('pointercancel', (e) => {
+      delete strumTouches[e.pointerId];
+    });
+
+    // === KEYBOARD (desktop) ===
+    // QAZ for pedals (left column like the UI)
+    const keyToPedal = { 'q': 'A', 'a': 'B', 'z': 'C', 'Q': 'A', 'A': 'B', 'Z': 'C' };
+    // Number row for strings - 1 is lowest string (10), 0 is highest string (1)
+    const keyToString = { '1': 9, '2': 8, '3': 7, '4': 6, '5': 5, '6': 4, '7': 3, '8': 2, '9': 1, '0': 0 };
+    
+    const heldKeys = new Set();
+    let sustainMode = false;
+
+    function updateSustain() {
+      if (!isAudioInit) return;
+      
+      // When sustain is on, keep currently sounding notes from decaying
+      const now = audioCtx.currentTime;
+      E9_TUNING.forEach((_, i) => {
+        if (sustainMode && stringGains[i].gain.value > 0.01) {
+          // Cancel decay, hold at current level
+          stringGains[i].gain.cancelScheduledValues(now);
+          stringGains[i].gain.setValueAtTime(stringGains[i].gain.value, now);
+        }
+      });
+    }
+
+    function releaseSustain() {
+      if (!isAudioInit) return;
+      sustainMode = false;
+      
+      // Let all currently playing notes decay
+      const now = audioCtx.currentTime;
+      E9_TUNING.forEach((_, i) => {
+        if (stringGains[i].gain.value > 0.001) {
+          stringGains[i].gain.cancelScheduledValues(now);
+          stringGains[i].gain.setValueAtTime(stringGains[i].gain.value, now);
+          stringGains[i].gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        }
+      });
+      
+      // Clear playing strings after decay
+      setTimeout(() => {
+        playingStrings.clear();
+        renderStrings();
+      }, 500);
+    }
+
+    document.addEventListener('keydown', async (e) => {
+      // Pedals - QAZ (block repeats)
+      const pedal = keyToPedal[e.key];
+      if (pedal && !e.repeat && !heldKeys.has(e.key.toLowerCase())) {
+        heldKeys.add(e.key.toLowerCase());
+        pedals[pedal] = 1;
+        updatePedalDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+      
+      // Strings - number row (allow repeats for re-picking)
+      const stringIndex = keyToString[e.key];
+      if (stringIndex !== undefined) {
+        e.preventDefault();
+        await playString(stringIndex);
+      }
+      
+      // Arrow keys for bar
+      if (e.key === 'ArrowRight') {
+        barPosition = Math.min(24, barPosition + 1);
+        updateBarDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+      if (e.key === 'ArrowLeft') {
+        barPosition = Math.max(0, barPosition - 1);
+        updateBarDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+      
+      // Space for sustain pedal - holds notes that are already playing
+      if (e.key === ' ') {
+        e.preventDefault();
+        sustainMode = true;
+        updateSustain();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      const pedal = keyToPedal[e.key];
+      if (pedal) {
+        heldKeys.delete(e.key.toLowerCase());
+        pedals[pedal] = 0;
+        updatePedalDisplay();
+        renderStrings();
+        renderStrumZone();
+      }
+      
+      // Release sustain
+      if (e.key === ' ') {
+        releaseSustain();
+      }
+    });
+
+    // Initial render
+    renderFrets();
+    renderStrings();
+    renderStrumZone();
+    updateBarDisplay();
+    updatePedalDisplay();
+
+    // Focus handling for keyboard in iframes
+    const focusHint = document.getElementById('focus-hint');
+    
+    document.body.addEventListener('click', () => {
+      document.body.focus();
+      focusHint.classList.add('hidden');
+    });
+
+    document.body.addEventListener('touchstart', () => {
+      document.body.focus();
+      focusHint.classList.add('hidden');
+    });
+
+    // Auto-focus on load
+    document.body.focus();
+
+    // Register service worker for PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('SW registered'))
+        .catch(err => console.log('SW registration failed:', err));
+    }
+
+    } catch (err) {
+      console.error('Pedal Steel Error:', err);
+    }
+  </script>
+</body>
+</html>
